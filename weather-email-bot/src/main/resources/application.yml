@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: weather-email-bot
+  config:
+    import: optional:file:.env[.properties]
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${GMAIL_USERNAME:}
+    password: ${GMAIL_APP_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+  ai:
+    model:
+      chat: none
+      embedding: none
+      image: none
+      moderation: none
+      audio:
+        speech: none
+        transcription: none
+    openai:
+      api-key: ${OPENAI_API_KEY:unused-in-rule-based-mode}
+
+weatherbot:
+  gmail:
+    username: ${GMAIL_USERNAME:}
+  imap:
+    url: imaps://${GMAIL_USERNAME_ENCODED:${GMAIL_USERNAME:}}:${GMAIL_APP_PASSWORD:}@imap.gmail.com:993/INBOX
+    poll-delay-ms: ${IMAP_POLL_DELAY_MS:15000}
+    target-subject: Find weather Details
+
+openweather:
+  api-key: ${OPENWEATHER_API_KEY:}
+  base-url: https://api.openweathermap.org
+
+logging:
+  level:
+    com.example.weatherbot: INFO
+    org.springframework.integration.mail: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: ai
+  ai:
+    model:
+      chat: openai
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: gpt-4o-mini
+          temperature: 0.0
